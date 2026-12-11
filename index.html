@@ -4,20 +4,36 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="コンボとFEVERでスコアを伸ばし、全17ランクを目指すブラウザタイピングゲーム。30・60・90秒の3コース、登録不要。" />
+    <meta name="description"
+        content="コンボとFEVERでスコアを伸ばし、全17ランクを目指す無料ブラウザタイピングゲーム「DOPAGAKITYPING」。30・60・90秒の3コース、登録不要でPCからすぐ遊べます。" />
     <meta name="theme-color" content="#0b0e17" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="DOPATYPING｜ドーパミン全開タイピングゲーム" />
+    <meta property="og:title" content="DOPAGAKITYPING｜ドーパミン全開タイピングゲーム" />
     <meta property="og:description" content="コンボとFEVERでスコアを伸ばし、全17ランクを目指そう。君はどこまでドパれるかな？" />
     <meta name="twitter:card" content="summary" />
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
-    <title>DOPATYPING｜ブラウザで遊べるドーパミン全開タイピングゲーム</title>
+    <title>DOPAGAKITYPING｜ブラウザで遊べるドーパミン全開タイピングゲーム</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800;900&family=JetBrains+Mono:wght@600;700;800&family=Noto+Sans+JP:wght@500;700;900&display=swap"
         rel="stylesheet" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "DOPAGAKITYPING",
+      "description": "コンボとFEVERでスコアを伸ばし全17ランクを目指す無料ブラウザタイピングゲーム",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Web Browser",
+      "author": {
+        "@type": "Person",
+        "name": "Ampe",
+        "email": "ampe.edit.v@gmail.com"
+      }
+    }
+    </script>
     <style>
         /* ===== 共通（色・フォントはここで変更） ===== */
         :root {
@@ -41,6 +57,10 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        html {
+            scroll-behavior: smooth;
+        }
+
         html,
         body {
             margin: 0;
@@ -51,18 +71,216 @@
             color: var(--text-main);
             font-family: var(--font-sans);
             overflow-x: hidden;
+            transition: background-color .3s ease;
         }
 
-        body.fever-mode {
-            background-image: radial-gradient(circle at 20% 15%, rgba(255, 209, 102, .22) 0%, transparent 46%), radial-gradient(circle at 80% 20%, rgba(255, 46, 147, .25) 0%, transparent 48%), radial-gradient(circle at 50% 85%, rgba(0, 245, 212, .2) 0%, transparent 52%);
+        /* ===== フィーバー背景演出（3段階進化） ===== */
+        .fever-bg-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0;
+            transition: opacity .35s ease;
+            overflow: hidden;
         }
 
-        body.hype-lv4,
-        body.hype-lv5 {
-            box-shadow: inset 0 0 80px rgba(255, 46, 147, .22);
+        body.fever-mode .fever-bg-layer {
+            opacity: 1;
+        }
+
+        .fever-aurora {
+            position: absolute;
+            inset: -30%;
+            background:
+                radial-gradient(circle at 25% 25%, rgba(0, 245, 212, .35) 0%, transparent 45%),
+                radial-gradient(circle at 75% 30%, rgba(255, 209, 102, .38) 0%, transparent 48%),
+                radial-gradient(circle at 50% 80%, rgba(255, 46, 147, .35) 0%, transparent 50%);
+            animation: feverAuroraSpin 8s linear infinite;
+        }
+
+        .fever-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0, 245, 212, .16) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 46, 147, .16) 1px, transparent 1px);
+            background-size: 46px 46px;
+            opacity: 0;
+            transform: perspective(480px) rotateX(28deg) scale(1.28);
+            transform-origin: center bottom;
+            animation: feverGridScroll 1.6s linear infinite;
+        }
+
+        .fever-beams {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 230vmax;
+            height: 230vmax;
+            margin-left: -115vmax;
+            margin-top: -115vmax;
+            background: repeating-conic-gradient(from 0deg,
+                    rgba(255, 209, 102, .2) 0deg 6deg,
+                    transparent 6deg 18deg,
+                    rgba(255, 46, 147, .18) 18deg 24deg,
+                    transparent 24deg 36deg);
+            opacity: 0;
+            animation: feverBeamsRotate 12s linear infinite;
+        }
+
+        .fever-vignette {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+        }
+
+        /* フィーバー段階1（LV.1） */
+        body.fever-tier-1 {
+            background-color: #0e1528;
+        }
+
+        body.fever-tier-1 .fever-aurora {
+            opacity: .8;
+        }
+
+        body.fever-tier-1 .fever-vignette {
+            opacity: 1;
+            box-shadow: inset 0 0 95px rgba(0, 245, 212, .4), inset 0 0 150px rgba(255, 209, 102, .25);
+            animation: feverPulse1 1.3s ease-in-out infinite alternate;
+        }
+
+        /* フィーバー段階2（LV.2） */
+        body.fever-tier-2 {
+            background-color: #160e2b;
+        }
+
+        body.fever-tier-2 .fever-aurora {
+            opacity: 1;
+            animation-duration: 5s;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(255, 46, 147, .52) 0%, transparent 46%),
+                radial-gradient(circle at 80% 25%, rgba(255, 209, 102, .52) 0%, transparent 48%),
+                radial-gradient(circle at 50% 80%, rgba(0, 245, 212, .48) 0%, transparent 52%);
+        }
+
+        body.fever-tier-2 .fever-grid {
+            opacity: .8;
+        }
+
+        body.fever-tier-2 .fever-vignette {
+            opacity: 1;
+            box-shadow: inset 0 0 120px rgba(255, 46, 147, .55), inset 0 0 190px rgba(255, 209, 102, .38);
+            animation: feverPulse2 .8s ease-in-out infinite alternate;
+        }
+
+        /* フィーバー段階3（LV.3〜5：極限ドーパミン・レインボー） */
+        body.fever-tier-3 {
+            background-color: #1c0b2e;
+        }
+
+        body.fever-tier-3 .fever-aurora {
+            opacity: 1;
+            animation: feverAuroraSpin 3s linear infinite, feverHueCycle 2.2s linear infinite;
+            background:
+                radial-gradient(circle at 25% 20%, rgba(255, 46, 147, .66) 0%, transparent 48%),
+                radial-gradient(circle at 75% 25%, rgba(0, 245, 212, .66) 0%, transparent 48%),
+                radial-gradient(circle at 50% 85%, rgba(255, 209, 102, .68) 0%, transparent 54%);
+        }
+
+        body.fever-tier-3 .fever-grid {
+            opacity: 1;
+            animation-duration: .85s;
+            background-image:
+                linear-gradient(rgba(255, 209, 102, .28) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 245, 212, .28) 1px, transparent 1px);
+        }
+
+        body.fever-tier-3 .fever-beams {
+            opacity: 1;
+        }
+
+        body.fever-tier-3 .fever-vignette {
+            opacity: 1;
+            box-shadow: inset 0 0 140px rgba(255, 209, 102, .68), inset 0 0 230px rgba(255, 46, 147, .6);
+            animation: feverPulse3 .42s ease-in-out infinite alternate, feverHueCycle 2.2s linear infinite;
+        }
+
+        @keyframes feverAuroraSpin {
+            0% {
+                transform: rotate(0deg) scale(1.05);
+            }
+
+            50% {
+                transform: rotate(180deg) scale(1.18);
+            }
+
+            100% {
+                transform: rotate(360deg) scale(1.05);
+            }
+        }
+
+        @keyframes feverGridScroll {
+            0% {
+                background-position: 0 0, 0 0;
+            }
+
+            100% {
+                background-position: 0 46px, 0 0;
+            }
+        }
+
+        @keyframes feverBeamsRotate {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes feverPulse1 {
+            from {
+                opacity: .65;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes feverPulse2 {
+            from {
+                opacity: .72;
+                transform: scale(1);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1.01);
+            }
+        }
+
+        @keyframes feverPulse3 {
+            from {
+                opacity: .8;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes feverHueCycle {
+            0% {
+                filter: hue-rotate(0deg);
+            }
+
+            100% {
+                filter: hue-rotate(360deg);
+            }
         }
 
         .app-container {
+            position: relative;
+            z-index: 1;
             max-width: 920px;
             margin: 0 auto;
             padding: 16px 16px 36px;
@@ -86,6 +304,12 @@
             border-radius: 16px;
             padding: 12px 16px;
             box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
+            transition: border-color .3s ease, box-shadow .3s ease;
+        }
+
+        body.fever-mode .topbar {
+            border-color: rgba(255, 209, 102, .45);
+            box-shadow: 0 12px 32px rgba(255, 46, 147, .25);
         }
 
         .brand-wrap {
@@ -94,22 +318,11 @@
             gap: 10px;
         }
 
-        .brand-badge {
-            font-family: var(--font-mono);
-            font-size: 11px;
-            font-weight: 800;
-            letter-spacing: .08em;
-            padding: 4px 8px;
-            border-radius: 8px;
-            color: #0b0e17;
-            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-gold));
-        }
-
         .brand-title {
             margin: 0;
-            font-size: 22px;
+            font-size: clamp(19px, 3.2vw, 23px);
             font-weight: 900;
-            letter-spacing: .08em;
+            letter-spacing: .06em;
         }
 
         .brand-dopa {
@@ -146,7 +359,7 @@
             border: none;
             background: transparent;
             color: var(--text-muted);
-            font-family: var(--font-mono);
+            font-family: var(--font-sans);
             font-size: 12px;
             font-weight: 700;
             padding: 5px 10px;
@@ -186,6 +399,11 @@
             transform: scale(.97);
         }
 
+        .ctrl-btn.bgm-on {
+            border-color: rgba(0, 245, 212, .55);
+            color: var(--neon-cyan);
+        }
+
         /* メインステージカード */
         .main-card {
             position: relative;
@@ -199,11 +417,43 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
+            transition: border-color .25s ease, box-shadow .25s ease, background .25s ease;
         }
 
-        body.fever-mode .main-card {
-            border-color: rgba(255, 209, 102, .55);
-            box-shadow: 0 0 40px rgba(255, 46, 147, .22), 0 20px 55px rgba(0, 0, 0, .5);
+        body.fever-tier-1 .main-card {
+            border-color: rgba(0, 245, 212, .7);
+            box-shadow: 0 0 42px rgba(0, 245, 212, .28), 0 20px 55px rgba(0, 0, 0, .55);
+        }
+
+        body.fever-tier-2 .main-card {
+            border-color: rgba(255, 46, 147, .85);
+            background: rgba(26, 19, 44, .92);
+            box-shadow: 0 0 58px rgba(255, 46, 147, .42), 0 0 28px rgba(255, 209, 102, .32), 0 20px 55px rgba(0, 0, 0, .6);
+        }
+
+        body.fever-tier-3 .main-card {
+            border-color: #ffd166;
+            background: rgba(31, 17, 48, .93);
+            box-shadow: 0 0 75px rgba(255, 209, 102, .55), 0 0 45px rgba(255, 46, 147, .5), 0 20px 55px rgba(0, 0, 0, .65);
+            animation: cardRainbowBorder 1.8s linear infinite;
+        }
+
+        @keyframes cardRainbowBorder {
+            0% {
+                border-color: #ffd166;
+            }
+
+            33% {
+                border-color: #ff2e93;
+            }
+
+            66% {
+                border-color: #00f5d4;
+            }
+
+            100% {
+                border-color: #ffd166;
+            }
         }
 
         #fx-canvas {
@@ -659,6 +909,12 @@
             border: 1px solid var(--border-subtle);
             border-radius: 14px;
             padding: 10px 14px;
+            transition: border-color .25s ease, box-shadow .25s ease;
+        }
+
+        body.fever-mode .fever-panel {
+            border-color: rgba(255, 209, 102, .65);
+            box-shadow: 0 0 22px rgba(255, 46, 147, .28);
         }
 
         .fever-top {
@@ -679,6 +935,7 @@
 
         body.fever-mode .fever-badge {
             color: var(--neon-gold);
+            text-shadow: 0 0 10px rgba(255, 209, 102, .65);
         }
 
         .fever-sub {
@@ -702,7 +959,15 @@
         }
 
         body.fever-mode .fever-fill {
-            background: linear-gradient(90deg, #ffd166, #ff2e93, #00f5d4);
+            background: linear-gradient(90deg, #ffd166, #ff2e93, #00f5d4, #ffd166);
+            background-size: 200% 100%;
+            animation: feverBarFlow 1s linear infinite;
+        }
+
+        @keyframes feverBarFlow {
+            to {
+                background-position: 200% 0;
+            }
         }
 
         .live-badges-row {
@@ -760,11 +1025,27 @@
             border-radius: 18px;
             padding: 24px 18px;
             text-align: center;
+            transition: border-color .25s ease, box-shadow .25s ease;
+        }
+
+        body.fever-tier-1 .prompt-box {
+            border-color: rgba(0, 245, 212, .55);
+            box-shadow: 0 0 26px rgba(0, 245, 212, .2);
+        }
+
+        body.fever-tier-2 .prompt-box {
+            border-color: rgba(255, 46, 147, .75);
+            box-shadow: 0 0 34px rgba(255, 46, 147, .35);
+        }
+
+        body.fever-tier-3 .prompt-box {
+            border-color: #ffd166;
+            box-shadow: 0 0 46px rgba(255, 209, 102, .45), inset 0 0 24px rgba(255, 46, 147, .2);
         }
 
         .prompt-box.bonus-word {
             border-color: var(--neon-gold);
-            box-shadow: 0 0 26px rgba(255, 209, 102, .2);
+            box-shadow: 0 0 26px rgba(255, 209, 102, .25);
         }
 
         .word-meta-tag {
@@ -1022,10 +1303,6 @@
             font-size: 15px;
         }
 
-        .opt-btn {
-            font-family: var(--font-sans);
-        }
-
         .opt-row {
             margin-top: 16px;
             display: flex;
@@ -1056,7 +1333,7 @@
             }
         }
 
-        /* ===== 読み物（遊び方・ランク一覧・攻略・注意事項） ===== */
+        /* ===== 読み物（遊び方・ランク一覧・攻略・ポリシー・運営者情報） ===== */
         .guide,
         .guide * {
             -webkit-user-select: text;
@@ -1073,14 +1350,14 @@
             background: rgba(19, 24, 38, .88);
             border: 1px solid var(--border-subtle);
             border-radius: 18px;
-            padding: 18px 20px;
-            line-height: 1.8;
+            padding: 20px 22px;
+            line-height: 1.85;
             font-size: 13.5px;
             color: #cbd5e1;
         }
 
         .guide-card h2 {
-            margin: 0 0 10px;
+            margin: 0 0 12px;
             padding-left: 10px;
             border-left: 4px solid var(--neon-cyan);
             font-size: 17px;
@@ -1089,28 +1366,34 @@
         }
 
         .guide-card h3 {
-            margin: 16px 0 4px;
-            font-size: 14px;
+            margin: 16px 0 6px;
+            font-size: 14.5px;
             font-weight: 900;
             color: var(--neon-gold);
         }
 
         .guide-card p {
-            margin: 6px 0;
+            margin: 8px 0;
         }
 
         .guide-card ul,
         .guide-card ol {
-            margin: 4px 0 0;
+            margin: 6px 0 0;
             padding-left: 20px;
         }
 
         .guide-card li {
-            margin: 3px 0;
+            margin: 4px 0;
         }
 
         .guide-card strong {
             color: #fff;
+        }
+
+        .guide-card a {
+            color: var(--neon-cyan);
+            text-decoration: underline;
+            word-break: break-all;
         }
 
         .guide-card code {
@@ -1141,7 +1424,7 @@
 
         .rank-table th,
         .rank-table td {
-            padding: 6px 10px;
+            padding: 7px 10px;
             text-align: left;
             border-bottom: 1px solid rgba(255, 255, 255, .08);
         }
@@ -1163,8 +1446,44 @@
             font-weight: 900;
         }
 
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+            font-size: 13px;
+        }
+
+        .info-table th,
+        .info-table td {
+            padding: 9px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, .08);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .info-table th {
+            width: 30%;
+            color: #fff;
+            font-weight: 800;
+        }
+
+        .faq-item {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: rgba(11, 14, 23, .65);
+            border: 1px solid rgba(255, 255, 255, .07);
+        }
+
+        .faq-q {
+            font-weight: 900;
+            color: var(--neon-cyan);
+            margin-bottom: 4px;
+        }
+
         @media (prefers-reduced-motion:reduce) {
 
+            .fever-bg-layer,
             .rankup-flash,
             .rankup-rays,
             .rankup-ring {
@@ -1174,7 +1493,8 @@
             .rankup-overlay.show .rankup-giant,
             .main-card.rk-shake,
             .play-stage.hit-vibe,
-            .play-stage.miss-vibe {
+            .play-stage.miss-vibe,
+            body.fever-tier-3 .main-card {
                 animation: none;
             }
 
@@ -1308,10 +1628,27 @@
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
+            gap: 10px;
             font-size: 11.5px;
             color: var(--text-muted);
-            padding: 4px 6px;
+            padding: 8px 6px 4px;
+            border-top: 1px solid rgba(255, 255, 255, .08);
+        }
+
+        .footer-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .footer-nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color .15s ease;
+        }
+
+        .footer-nav a:hover {
+            color: var(--neon-cyan);
         }
 
         .footer-keys {
@@ -1330,6 +1667,10 @@
             .res-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
+
+            .info-table th {
+                width: 38%;
+            }
         }
     </style>
 </head>
@@ -1338,17 +1679,28 @@
     <noscript>
         <p style="padding:16px;text-align:center;color:#fff">このゲームを遊ぶには JavaScript を有効にしてください。</p>
     </noscript>
+
+    <!-- フィーバー背景演出レイヤー（3段階進化） -->
+    <div class="fever-bg-layer" aria-hidden="true">
+        <div class="fever-beams"></div>
+        <div class="fever-aurora"></div>
+        <div class="fever-grid"></div>
+        <div class="fever-vignette"></div>
+    </div>
+
     <div class="app-container">
         <!-- ヘッダー -->
         <header class="topbar">
             <div class="brand-wrap">
-                <h1 class="brand-title"><span class="brand-dopa">DOPA</span><span class="brand-typing">TYPING</span>
+                <h1 class="brand-title"><span class="brand-dopa">DOPAGAKI</span><span class="brand-typing">TYPING</span>
                 </h1>
             </div>
             <div class="topbar-controls">
                 <button type="button" id="fx-btn" class="ctrl-btn"
                     title="打鍵時のパーティクルや得点表示、ランクアップ時の画面シェイクなどのエフェクトを切り替えます（MAX / LITE / OFF）">エフェクト: MAX</button>
-                <button type="button" id="sound-btn" class="ctrl-btn">SOUND: ON</button>
+                <button type="button" id="bgm-btn" class="ctrl-btn bgm-on" title="プレイ中の爽快シンセBGMのオン・オフを切り替えます">BGM:
+                    ON</button>
+                <button type="button" id="sound-btn" class="ctrl-btn" title="打鍵音・ランクアップ効果音のオン・オフを切り替えます">SE: ON</button>
                 <button type="button" id="abort-btn" class="ctrl-btn hidden">タイトルへ (Esc)</button>
             </div>
         </header>
@@ -1376,7 +1728,7 @@
                 <h2 class="view-heading">コースを選択してドパろう！君はどこまでドパれるかな？</h2>
                 <p class="view-lead">
                     コースカードをクリックして選択し、<strong>「タイピング開始」</strong>または <strong>Space / Enter</strong> でスタート。
-                    <strong>フィーバー中はスコアが2.5倍になります！</strong>
+                    <strong>フィーバー中はスコアが3倍になります！</strong>
                 </p>
                 <div class="course-cards-grid" role="group" aria-label="コース選択カード">
                     <div class="course-card" data-course-sec="30" tabindex="0">
@@ -1423,7 +1775,7 @@
                 <div class="fever-panel">
                     <div class="fever-top">
                         <span id="fever-state-badge" class="fever-badge">CHARGE (+1文字)</span>
-                        <span id="fever-sub-info" class="fever-sub">100%で FEVER LV.1 (2.5x・+2.5文字/打鍵)</span>
+                        <span id="fever-sub-info" class="fever-sub">100%で FEVER LV.1 (3.0x・+2.5文字/打鍵)</span>
                     </div>
                     <div class="fever-track">
                         <div id="fever-fill" class="fever-fill"></div>
@@ -1494,7 +1846,6 @@
                     </div>
                 </div>
 
-
                 <div class="rank-board" data-board="result">
                     <div class="rank-board-head">
                         <span class="rank-board-title">達成ランク一覧</span>
@@ -1525,60 +1876,72 @@
             </div>
         </main>
 
-        <!-- 読み物：遊び方・ランク・攻略 -->
-        <section id="guide" class="guide" aria-label="ゲームガイド">
-            <article class="guide-card">
-                <h2>遊び方・ルール説明</h2>
+        <!-- 読み物：遊び方・ランク・攻略・よくある質問・運営情報・ポリシー・免責事項 -->
+        <section id="guide" class="guide" aria-label="ゲームガイド・サイト情報">
+            <article id="how-to-play" class="guide-card">
+                <h2>DOPAGAKITYPING（ドパガキタイピング）とは？遊び方・ルール説明</h2>
+                <p>
+                    <strong>DOPAGAKITYPING（ドパガキタイピング）</strong>は、PCのブラウザ上でインストールや会員登録不要ですぐに遊べる無料の高速タイピングゲームです。
+                    打鍵するたびに弾けるネオンパーティクル、爽快なシンセBGMと効果音、コンボ倍率の上昇、そしてゲージ満タンで発動する<strong>スコア3倍のFEVER（フィーバー）演出</strong>によって、タイピング練習そのものが快感になる体験を目指して制作されています。
+                </p>
                 <ol>
-                    <li>コースカードで <strong>30秒 / 60秒 / 90秒</strong> を選び、「タイピング開始」（<code>Space</code> /
-                        <code>Enter</code>）でスタート。
+                    <li><strong>コース選択</strong>：画面上部のコースカードで <strong>30秒（ショートスプリント） / 60秒（スタンダード） / 90秒（エンデュランス）</strong>
+                        を選び、「タイピング開始」ボタン、またはキーボードの <code>Space</code> / <code>Enter</code> キーでスタートします。</li>
+                    <li><strong>ローマ字入力</strong>：画面中央に表示されたお題をローマ字で入力します。打ち終えた文字は水色、次に押すべきキーは黄色でハイライトされるため、直感的に指を動かせます。
                     </li>
-                    <li>表示されたお題を<strong>ローマ字</strong>で入力します。打ち終えた部分は水色、次に打つキーは黄色で表示されます。</li>
-                    <li>正しく打つたびに <strong>30点 × 倍率</strong> が入ります。お題を打ち切るとクリアボーナス（<strong>120点 ×
-                            倍率</strong>）が入り、すぐ次のお題が出ます。</li>
-                    <li>ミスをするとコンボが0に戻ります。スコアや残り時間が減ることはありません。</li>
-                    <li>時間切れでリザルト画面へ。到達ランク、スコア、ドーパミン値（DP）、最大コンボ、正確率、打鍵速度が表示され、Xでシェアもできます。</li>
-                    <li>プレイ中に <code>Esc</code> を押すとタイトルへ戻れます（その回の記録は保存されません）。</li>
+                    <li><strong>スコア加算</strong>：正しく1キー打つたびに <strong>30点 × 現在の倍率</strong>
+                        が加算されます。1つの単語を最後まで打ち切るとクリアボーナス（<strong>120点 × 現在の倍率</strong>）が入り、テンポよく次のお題へ切り替わります。</li>
+                    <li><strong>ミスの扱い</strong>：タイプミスをするとコンボ数が0にリセットされます。持ち時間や獲得済みスコアが減ることはありませんが、倍率を維持することがハイスコアの鍵になります。
+                    </li>
+                    <li><strong>リザルト＆ランク判定</strong>：制限時間が0になるとリザルト画面へ移動し、最終スコア・ドーパミン数値（DP）・最大コンボ・正確率・1秒あたりの打鍵速度（KPS）と、全17段階の到達ランクが表示されます。
+                    </li>
+                    <li><strong>中断操作</strong>：プレイ中に <code>Esc</code>
+                        キーまたは右上の「タイトルへ」を押すと、いつでもスタート画面へ戻れます（途中終了した回の記録は保存されません）。</li>
                 </ol>
 
-                <h3>スコアの倍率</h3>
+                <h3>スコア倍率とFEVER（3倍フィーバー）のしくみ</h3>
                 <ul>
-                    <li><strong>コンボ倍率</strong>：5コンボごとに +0.2倍、最大 3.0倍（50コンボ以上）。</li>
-                    <li><strong>ボーナスワード</strong>（金色の枠のお題）：スコア 1.5倍。</li>
-                    <li><strong>FEVER</strong>：LV.1 で 2.5倍、レベルが上がるごとに +0.5倍、LV.5 で最大 4.5倍。コンボ倍率と掛け算になります。</li>
+                    <li><strong>コンボ倍率</strong>：ミスなく連続で打鍵すると5コンボごとに倍率が <strong>+0.2倍</strong> ずつ上昇し、50コンボ以上で最大
+                        <strong>3.0倍</strong> に到達します。
+                    </li>
+                    <li><strong>ボーナスワード</strong>：金色の枠で囲まれた特別なお題は、通常より高い <strong>1.5倍</strong> のボーナス補正がかかります。</li>
+                    <li><strong>FEVERモード（基本3.0倍・最大5.0倍）</strong>：打鍵ごとにFEVERゲージが蓄積し、100%に到達すると<strong>7.5秒間のFEVER</strong>に突入します。FEVER
+                        LV.1の時点で<strong>スコア3.0倍</strong>となり、フィーバー中にさらにゲージを溜め切るとレベルが上昇（LV.1：3.0倍 → LV.2：3.5倍 → LV.3：4.0倍
+                        → LV.4：4.5倍 → LV.5：最大5.0倍）し、背景のオーロラ・サイバーグリッド・光線エフェクトも3段階で激しく進化します。</li>
                 </ul>
 
-                <h3>FEVERのしくみ</h3>
+                <h3>柔軟なローマ字入力への対応</h3>
+                <p>
+                    お題の長さ（ひらがな文字数）はコースの特性に合わせて最適化されており、30秒コースは3〜5文字の短語、60秒コースは4〜7文字の中語、90秒コースは6〜9文字の長文フレーズが中心に出題されます。日本の一般的なタイピングソフトと同様に複数のローマ字綴りに自動対応しています。
+                </p>
                 <ul>
-                    <li>正しく打つとFEVERゲージが溜まります。コンボが高いほど1打鍵あたりの溜まりが大きくなります。</li>
-                    <li>ゲージが100%になるとFEVER発動。<strong>7.5秒間</strong>続き、その間ゲージは残り時間を表します。</li>
-                </ul>
-
-                <h3>お題とローマ字入力</h3>
-                <ul>
-                    <li>お題の長さ（ひらがなの文字数）はコースごとに違います：30秒は3〜5文字、60秒は4〜7文字、90秒は6〜9文字。</li>
-                    <li>複数の打ち方に対応しています。例：し＝<code>si</code> / <code>shi</code>、ち＝<code>ti</code> /
+                    <li><strong>訓令式・ヘボン式の両対応</strong>：し＝<code>si</code> / <code>shi</code>、ち＝<code>ti</code> /
                         <code>chi</code>、つ＝<code>tu</code> / <code>tsu</code>、ふ＝<code>hu</code> /
-                        <code>fu</code>、じゃ＝<code>zya</code> / <code>ja</code> / <code>jya</code>。
+                        <code>fu</code>、じゃ＝<code>zya</code> / <code>ja</code> / <code>jya</code>
+                        など、普段使い慣れた入力方法でそのまま打てます。
                     </li>
-                    <li>「っ」は次の子音を重ねる（例：<code>kk</code>）か <code>ltu</code> / <code>xtu</code>。「ん」は <code>nn</code> または
-                        <code>n'</code>。次の文字が子音（な行・や行を除く）のときは <code>n</code> 1回でもOKです。
+                    <li><strong>促音「っ」と撥音「ん」</strong>：「っ」は後ろの子音を重ねる入力（例：<code>kk</code>、<code>tt</code>）のほか
+                        <code>ltu</code> / <code>xtu</code> にも対応。「ん」は <code>nn</code> や <code>n'</code>
+                        に加え、次が母音・な行・や行・語末以外であれば <code>n</code> 1回の入力でも自動的に次の文字へ繋がります。
                     </li>
-                    <li>長音「ー」は <code>-</code>（ハイフン）キーで入力します。</li>
+                    <li><strong>長音記号「ー」</strong>：カタカナ語に含まれる伸ばし棒は、キーボード右上の <code>-</code>（ハイフン）キーで入力します。</li>
                 </ul>
             </article>
 
-            <article class="guide-card">
+            <article id="rank-guide" class="guide-card">
                 <h2>全17ランクの一覧と昇格条件</h2>
-                <p>ランクは「正しく打った文字数」で決まります。<strong>コースの秒数 =
-                        1ランク分の文字数</strong>です（30秒コースなら30文字、60秒コースなら60文字、90秒コースなら90文字ごとに1ランク昇格）。通常は1打鍵＝1文字、<strong>FEVER中は1打鍵＝2.5文字</strong>として数えます。
+                <p>
+                    DOPAGAKITYPINGのランクは単なるスコアではなく、「時間内にどれだけ多くの有効文字を正確に打ち込んだか」で判定されます。
+                    <strong>選択したコースの秒数 ＝
+                        1ランク昇格に必要な基準文字数</strong>となっており、30秒コースなら30文字ごと、60秒コースなら60文字ごと、90秒コースなら90文字ごとにランクが1段階ずつ上昇します。
+                    通常時は1打鍵＝1文字としてカウントされますが、<strong>FEVER中は1打鍵＝2.5文字相当</strong>のスピードでランクゲージが加速するため、フィーバーを繋ぐほど上位ランク（S・SS・SSS・Z系・X系・Unknown・AI）へ一気に駆け上がることができます。
                 </p>
                 <div class="guide-table-wrap">
                     <table class="rank-table">
                         <thead>
                             <tr>
                                 <th>ランク</th>
-                                <th>称号</th>
+                                <th>到達称号</th>
                                 <th class="num">30秒コース</th>
                                 <th class="num">60秒コース</th>
                                 <th class="num">90秒コース</th>
@@ -1587,55 +1950,160 @@
                         <tbody id="rank-table-body"></tbody>
                     </table>
                 </div>
-                <p class="guide-note">表の数字は、そのランクに到達するために必要な文字数（FEVER中の換算を含む）です。</p>
+                <p class="guide-note">※ Sランクより上位のシークレットランクは、実際に到達するとスタート画面の「達成ランク一覧」で解放されます。</p>
             </article>
 
-            <article class="guide-card">
-                <h2>攻略のコツ</h2>
-                <h3>FEVERを維持する</h3>
+            <article id="typing-tips" class="guide-card">
+                <h2>タイピング上達のコツとハイスコア攻略法</h2>
+                <p>
+                    タッチタイピング（ブラインドタッチ）の速度と正確性を同時に高めるには、闇雲に連打するよりも正しいフォームと視線の使い方を身につけることが近道です。以下のポイントを意識して練習してみてください。
+                </p>
+                <h3>1. ホームポジションの徹底と指の分担</h3>
                 <ul>
-                    <li><strong>まずコンボを20以上</strong>にしましょう。そこから1打鍵あたりのチャージが最大になり、約12打鍵でゲージが満タンになります。</li>
-                    <li>FEVERは7.5秒続くので、途切れないペースで打ち続ければFEVER中にレベルアップして倍率がどんどん上がります。</li>
-                    <li>ミスをしてもFEVERは終わりませんが、コンボが0に戻って倍率とチャージ効率が落ちます。<strong>FEVER中こそ丁寧に</strong>。</li>
-                    <li>高ランクを狙うなら、FEVERの時間をどれだけ長く確保できるかが勝負です。FEVER中は文字数が2.5倍で進みます。</li>
-                </ul>
-                <h3>高速で打つテクニック</h3>
-                <ul>
-                    <li>キー数の少ない打ち方を選びます。<code>si</code>（し）、<code>ti</code>（ち）、<code>tu</code>（つ）、<code>hu</code>（ふ）、<code>ja</code>（じゃ）などが短くて速いです。
+                    <li><strong>基本の位置を体で覚える</strong>：左手の人差し指を <code>F</code> キー、右手の人差し指を <code>J</code>
+                        キーの突起（ホームポジション）に置き、中指・薬指・小指をそれぞれ隣のキー（左手は <code>D・S・A</code>、右手は <code>K・L・;</code>）へ自然に添えます。
                     </li>
-                    <li>手元ではなくお題を見たまま打ち、次の2〜3文字を先読みします。</li>
-                    <li>ホームポジション（<code>F</code>・<code>J</code>）を意識し、指を戻す癖をつけると安定します。</li>
-                    <li>「ん」の後が母音・な行・や行・語末のときは <code>nn</code> が必要。ここで止まりやすいので手に覚えさせましょう。</li>
-                    <li>「ー」は <code>-</code> キーの位置を覚えておくと、カタカナ語で詰まりません。</li>
-                    <li>速さよりも正確さ。1回のミスで失う倍率のほうが、数打鍵ぶんの速さより大きいです。</li>
-                    <li>ボーナスワード（金枠）はコンボが高いときに来れば大きく稼げます。</li>
+                    <li><strong>打ったらホームへ戻る</strong>：上段（Q〜P）や下段（Z〜/）のキーを押した後は、指をホームポジションへ戻す癖をつけることで、キーボードを見なくても次のキーとの距離感が狂わなくなります。
+                    </li>
                 </ul>
-                <h3>練習のしかた</h3>
+
+                <h3>2. 手元を見ない「先読み」とリズム入力</h3>
                 <ul>
-                    <li>まず30秒コースで指ならし。慣れたら60秒、90秒へ。</li>
-                    <li>正確率が95%を切るときは、ペースを少し落としてコンボ維持を優先しましょう。</li>
+                    <li><strong>視線は画面のお題へ固定する</strong>：キーボードを覗き込むと視線移動のロスが発生し、ミスにも気づきにくくなります。最初は速度を落としてでも画面だけを見て打ちましょう。
+                    </li>
+                    <li><strong>1〜2単語先を先読みする</strong>：現在打っている文字の次の音節を頭の中で先にローマ字変換しておくと、指が止まらず一定のビートで打鍵できるようになります。</li>
+                    <li><strong>打鍵数の少ない綴りを活用する</strong>：<code>shi</code>（3打）より
+                        <code>si</code>（2打）、<code>tsu</code>（3打）より <code>tu</code>（2打）、<code>chi</code>（3打）より
+                        <code>ti</code>（2打）のように、2打鍵で入力できるローマ字を取り入れると、同じ指の速さでも実測スピードが約15〜20%向上します。
+                    </li>
+                </ul>
+
+                <h3>3. DOPAGAKITYPING専用のFEVER維持戦略</h3>
+                <ul>
+                    <li><strong>序盤は20コンボ到達を最優先</strong>：コンボが20を超えると1打鍵あたりのFEVERチャージ効率が最大値に達し、約12打鍵でゲージが満タンになります。まずはノーミスで20コンボを目指しましょう。
+                    </li>
+                    <li><strong>FEVER中こそ丁寧に打つ</strong>：FEVER中は基本3.0倍のスコア倍率に加えてランク進行も2.5倍速になります。ここでミスをしてコンボを切らすと大幅なスコアロスになるため、冷静に正確性を保つことが最高ランク到達の秘訣です。
+                    </li>
                 </ul>
             </article>
 
-            <article class="guide-card">
-                <h2>ご利用にあたって</h2>
+            <article id="faq" class="guide-card">
+                <h2>よくある質問（FAQ）</h2>
+                <div class="faq-item">
+                    <div class="faq-q">Q. キーボードを押しても文字が入力されません。</div>
+                    <p>日本語入力システム（IME）が「あ（ひらがな入力）」になっている可能性があります。キーボード左上の「半角/全角」キーや、Macの場合は「英数」キーを押して半角英数モードに切り替えてください。
+                    </p>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-q">Q. スマートフォンやタブレットでも遊べますか？</div>
+                    <p>本ゲームはPCの物理キーボード操作を前提に設計されています。スマートフォンやタブレット端末では画面上のソフトウェアキーボードが起動しないため、Bluetoothキーボードや外付けキーボードを接続した環境でご利用ください。
+                    </p>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-q">Q. BGMや効果音、激しい画面エフェクトをオフにできますか？</div>
+                    <p>はい。画面右上の「BGM」「SE」「エフェクト（MAX / LITE / OFF）」ボタン、およびスタート画面の「ランクアップ演出（オン /
+                        オフ）」から、お好みの環境に合わせていつでも自由に切り替えられます。</p>
+                </div>
+            </article>
+
+            <article id="about-operator" class="guide-card">
+                <h2>運営者情報・お問い合わせ</h2>
+                <p>
+                    当サイト「DOPAGAKITYPING」は、誰もが楽しくゲーム感覚でタイピングスキルを磨けるWebアプリケーションの提供を目的に個人で開発・運営しています。
+                    ゲームの不具合報告、機能改善のご要望、広告掲載やその他のお問い合わせがございましたら、下記の連絡先までお気軽にご連絡ください。
+                </p>
+                <table class="info-table">
+                    <tbody>
+                        <tr>
+                            <th>サイト名</th>
+                            <td>DOPAGAKITYPING（ドパガキタイピング）</td>
+                        </tr>
+                        <tr>
+                            <th>運営者名</th>
+                            <td>Ampe</td>
+                        </tr>
+                        <tr>
+                            <th>連絡先メールアドレス</th>
+                            <td><a href="mailto:ampe.edit.v@gmail.com">ampe.edit.v@gmail.com</a></td>
+                        </tr>
+                        <tr>
+                            <th>主な提供コンテンツ</th>
+                            <td>無料ブラウザタイピングゲーム、タイピング上達ガイドの提供</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="guide-note">※ お問い合わせの内容によっては、返信にお時間をいただく場合や回答いたしかねる場合がございます。あらかじめご了承ください。</p>
+            </article>
+
+            <article id="privacy-policy" class="guide-card">
+                <h2>プライバシーポリシー</h2>
+                <p>
+                    DOPAGAKITYPING（以下「当サイト」といいます）は、ユーザーの個人情報の保護を重要な責務と認識し、以下のプライバシーポリシーに基づき適切な取り扱いに努めます。
+                </p>
+
+                <h3>1. 広告の配信について（Google AdSense）</h3>
+                <p>
+                    当サイトでは、第三者配信の広告サービスである <strong>Google AdSense（グーグルアドセンス）</strong> を利用しています。
+                    Google を含む第三者配信事業者は、ユーザーの興味に応じたパーソナライズ広告を表示するために <strong>Cookie（クッキー）</strong> を使用することがあります。
+                </p>
+                <p>
+                    Cookie を使用することで、当サイトや他サイトへの過去のアクセス情報に基づいて適切な広告が配信されます。Cookie
+                    には氏名、住所、メールアドレス、電話番号などの個人を特定する情報は含まれません。
+                    ユーザーは Google の<a href="https://adssettings.google.com/authenticated" target="_blank"
+                        rel="noopener noreferrer">広告設定ページ</a>にアクセスすることで、パーソナライズ広告を無効にすることができます。また、<a
+                        href="https://www.aboutads.info/choices/" target="_blank"
+                        rel="noopener noreferrer">www.aboutads.info</a> にアクセスすることで、第三者配信事業者がパーソナライズ広告の掲載に使用する Cookie
+                    を無効にすることも可能です。
+                </p>
+                <p>
+                    Google によるデータの使用に関する詳細は、<a href="https://policies.google.com/technologies/partner-sites"
+                        target="_blank" rel="noopener noreferrer">Google のサービスを使用するサイトやアプリから収集した情報の Google
+                        による使用</a>をご確認ください。
+                </p>
+
+                <h3>2. ブラウザ内ストレージ（localStorage）の利用について</h3>
+                <p>
+                    当サイトでは、ゲームのハイスコア・到達ランクの記録、およびサウンド・エフェクト設定を保持するために、お使いのブラウザの <code>localStorage</code>
+                    機能を利用しています。これらのデータはユーザーの端末内にのみ保存され、当サイトのサーバーへ送信・収集されることはありません。スタート画面の「記録をリセット」ボタンまたはブラウザの閲覧履歴消去からいつでも削除できます。
+                </p>
+
+                <h3>3. 個人情報の利用目的</h3>
+                <p>
+                    当サイトへメール等でお問い合わせいただいた際にお預かりしたメールアドレスや氏名等の個人情報は、ご質問への回答や必要なご連絡を行う目的のみに利用し、法令に基づく場合を除き第三者へ開示・提供することはありません。
+                </p>
+
+                <h3>4. 外部サービスの利用について</h3>
+                <p>
+                    当サイトではフォント表示のために Google Fonts を利用しています。また、リザルト画面の「Xでシェア」ボタンを押下した場合のみ、X（旧Twitter）の投稿画面へ遷移します。
+                </p>
+            </article>
+
+            <article id="disclaimer" class="guide-card">
+                <h2>免責事項・ご利用上の注意</h2>
                 <ul>
-                    <li><strong>推奨環境</strong>：キーボード付きのPC。最新の Chrome / Edge / Safari / Firefox。スマホ・タブレットは物理キーボードが必要です。
+                    <li><strong>損害等の免責</strong>：当サイトのコンテンツおよびゲームプログラムについては、可能な限り正確な動作と情報提供を心がけておりますが、安全性や正確性を完全に保証するものではありません。当サイトの利用によって生じた直接的または間接的な損害・トラブル（端末の不具合やデータの消失等を含む）について、運営者は一切の責任を負いかねますのであらかじめご了承ください。
                     </li>
-                    <li><strong>日本語入力（IME）はオフ</strong>（半角英数モード）にしてください。オンのままだと入力が反応しません。</li>
-                    <li><strong>光や点滅について</strong>：ランクアップ時にフラッシュや画面の揺れなどの演出があります。気分が悪くなる場合は、プレイを中止し、「ランクアップ演出：オフ」「エフェクト：OFF」をお試しください。
+                    <li><strong>外部リンクについて</strong>：当サイトからリンクやバナーなどによって他サイトへ移動された場合、移動先サイトで提供される情報・サービス等について当サイトは一切の責任を負いません。
                     </li>
-                    <li><strong>音</strong>：効果音が鳴ります。右上の「SOUND」で切り替えられます。</li>
-                    <li><strong>データの扱い</strong>：ベスト記録と演出の設定は、お使いのブラウザ内（localStorage）にだけ保存されます。サーバーには送信されず、このゲーム自体は個人情報を収集しません。「記録をリセット」で消去できます。ブラウザのデータを消したり別の端末で遊んだりすると、記録は引き継がれません。
+                    <li><strong>光刺激・健康上の配慮について</strong>：プレイ中のランクアップ演出やFEVER演出では、画面のフラッシュや強い色彩変化、振動表現が含まれます。光刺激に敏感な方や体調に不安がある方は、あらかじめ「ランクアップ演出：オフ」「エフェクト：LITE
+                        または OFF」に設定してご利用ください。プレイ中に目の疲れや気分不良を感じた場合は直ちにプレイを中止してください。</li>
+                    <li><strong>著作権について</strong>：当サイトに掲載されているプログラム、デザイン、テキスト等の著作権は運営者（Ampe）に帰属します。法的に認められる引用の範囲を超えた無断転載・複製・再配布を禁止します。
                     </li>
-                    <li><strong>外部サービス</strong>：表示にGoogle Fontsを利用しています。また、「Xでシェア」を押したときだけXの投稿画面が開きます。</li>
-                    <li>長時間のプレイは疲れます。適度に休憩しながら楽しんでください。</li>
+                    <li><strong>ポリシーの変更</strong>：本プライバシーポリシーおよび免責事項の内容は、法令の改正やサービス内容の変更に伴い、事前の予告なく改定されることがあります。</li>
                 </ul>
             </article>
         </section>
 
         <footer class="footer-bar">
-            <span>© DOPATYPING</span>
+            <span>© 2026 DOPAGAKITYPING by Ampe</span>
+            <nav class="footer-nav" aria-label="フッターナビゲーション">
+                <a href="#how-to-play">遊び方</a>
+                <a href="#rank-guide">ランク一覧</a>
+                <a href="#typing-tips">上達のコツ</a>
+                <a href="#about-operator">運営者情報・お問い合わせ</a>
+                <a href="#privacy-policy">プライバシーポリシー</a>
+                <a href="#disclaimer">免責事項</a>
+            </nav>
             <span class="footer-keys">Esc: タイトルへ戻る</span>
         </footer>
     </div>
@@ -1671,8 +2139,6 @@
 
             // ---------------------------------------------------------------
             // ★ 調整用の設定値（ゲームバランスはここを触る）
-            //   ※ 「遊び方」の説明文（HTML内の guide セクション）にも同じ数字が
-            //     書いてあるので、変えたら文章も合わせて直してください。
             // ---------------------------------------------------------------
             const BASE_POINTS = 30;              // 1打鍵の基本点
             const WORD_CLEAR_BONUS = 120;        // お題を打ち切ったときのボーナス点
@@ -1688,17 +2154,17 @@
             const DOPAMINE_FEVER_RATE = 450;
 
             const FEVER_DURATION_SEC = 7.5;
-            const FEVER_BASE_MULTIPLIER = 2.5;
+            const FEVER_BASE_MULTIPLIER = 3.0;   // ★ フィーバー基本倍率3倍！
             const FEVER_STEP_MULTIPLIER = 0.5;
             const FEVER_RANK_CHAR_GAIN = 2.5;
             const MAX_FEVER_STAGE = 5;
             const FX_MODES = ["MAX", "LITE", "OFF"];
             const STORAGE_PREFIX = "dopagaki_type_best_v2_";
+            const BGM_PREF_KEY = "dopagakityping_bgm_v1";
 
             // =========================================================================
             // 2. お題ワードバンク
             // =========================================================================
-            // 「*」始まりはボーナスワード（1.5倍）。形式: "表示|ひらがな"
             const RAW_WORDS = [
                 "光|ひかり", "疾風|はやて", "連打|れんだ", "突破|とっぱ", "加速|かそく", "無敵|むてき",
                 "本気|ほんき", "リズム|りずむ", "パワー|ぱわー", "スター|すたー", "世界|せかい", "勇気|ゆうき",
@@ -1890,16 +2356,22 @@
             }
 
             // =========================================================================
-            // 4. Web Audio API サウンドエンジン
+            // 4. Web Audio API サウンド＆爽快BGMエンジン
             // =========================================================================
             class SoundEngine {
                 constructor() {
                     this.ctx = null;
                     this.muted = false;
+                    this.bgmEnabled = true;
+                    this.bgmPlaying = false;
+                    this.bgmTimer = null;
+                    this.bgmStep = 0;
+                    this.isFeverBgm = false;
+                    this.feverStageBgm = 1;
+                    this.noiseBuf = null;
                 }
 
-                ensure() {
-                    if (this.muted) return null;
+                getContext() {
                     if (!this.ctx) {
                         const AC = window.AudioContext || window.webkitAudioContext;
                         if (!AC) return null;
@@ -1911,7 +2383,162 @@
                     return this.ctx;
                 }
 
-                setMuted(m) { this.muted = m; }
+                ensure() {
+                    if (this.muted) return null;
+                    return this.getContext();
+                }
+
+                setMuted(m) {
+                    this.muted = m;
+                }
+
+                setBgmEnabled(enabled) {
+                    this.bgmEnabled = enabled;
+                    if (!enabled) {
+                        this.stopBgm();
+                    }
+                }
+
+                setFeverBgm(isFever, stage = 1) {
+                    this.isFeverBgm = isFever;
+                    this.feverStageBgm = stage;
+                }
+
+                getNoiseBuffer(ctx) {
+                    if (this.noiseBuf) return this.noiseBuf;
+                    const len = ctx.sampleRate * 0.2;
+                    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+                    const data = buf.getChannelData(0);
+                    for (let i = 0; i < len; i++) {
+                        data[i] = Math.random() * 2 - 1;
+                    }
+                    this.noiseBuf = buf;
+                    return buf;
+                }
+
+                startBgm() {
+                    if (!this.bgmEnabled) return;
+                    const ctx = this.getContext();
+                    if (!ctx) return;
+                    if (this.bgmPlaying) return;
+                    this.bgmPlaying = true;
+                    this.bgmStep = 0;
+
+                    const tick = () => {
+                        if (!this.bgmPlaying || !this.bgmEnabled) return;
+                        this.playBgmStep(this.bgmStep);
+                        this.bgmStep = (this.bgmStep + 1) % 32;
+                        const bpm = this.isFeverBgm ? 154 + Math.min(this.feverStageBgm * 3, 12) : 138;
+                        const stepMs = (60 / bpm / 4) * 1000;
+                        this.bgmTimer = setTimeout(tick, stepMs);
+                    };
+                    tick();
+                }
+
+                stopBgm() {
+                    this.bgmPlaying = false;
+                    if (this.bgmTimer) {
+                        clearTimeout(this.bgmTimer);
+                        this.bgmTimer = null;
+                    }
+                }
+
+                playBgmStep(step) {
+                    if (!this.bgmEnabled) return;
+                    const ctx = this.getContext();
+                    if (!ctx || ctx.state !== "running") return;
+
+                    const now = ctx.currentTime;
+                    const fever = this.isFeverBgm;
+                    const bar = Math.floor(step / 8);
+
+                    const bassNotes = [87.31, 98.00, 82.41, 110.00]; // F2, G2, E2, A2
+                    const arpPatterns = [
+                        [349.23, 440.00, 523.25, 659.25, 523.25, 440.00, 659.25, 783.99],
+                        [392.00, 493.88, 587.33, 659.25, 587.33, 493.88, 659.25, 783.99],
+                        [329.63, 392.00, 493.88, 587.33, 493.88, 392.00, 587.33, 739.99],
+                        [440.00, 523.25, 659.25, 783.99, 659.25, 523.25, 783.99, 880.00]
+                    ];
+
+                    // 1. 4つ打ちキック
+                    if (step % 4 === 0) {
+                        const kickOsc = ctx.createOscillator();
+                        const kickGain = ctx.createGain();
+                        kickOsc.type = "sine";
+                        kickOsc.frequency.setValueAtTime(fever ? 145 : 125, now);
+                        kickOsc.frequency.exponentialRampToValueAtTime(42, now + 0.09);
+                        kickGain.gain.setValueAtTime(fever ? 0.13 : 0.095, now);
+                        kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+                        kickOsc.connect(kickGain);
+                        kickGain.connect(ctx.destination);
+                        kickOsc.start(now);
+                        kickOsc.stop(now + 0.12);
+                    }
+
+                    // 2. ハイハット
+                    if (step % 2 === 1 || fever) {
+                        const noise = ctx.createBufferSource();
+                        noise.buffer = this.getNoiseBuffer(ctx);
+                        const filter = ctx.createBiquadFilter();
+                        filter.type = "highpass";
+                        filter.frequency.setValueAtTime(7500, now);
+                        const hatGain = ctx.createGain();
+                        const isOffbeat = step % 4 === 2;
+                        const vol = isOffbeat ? (fever ? 0.045 : 0.03) : (fever ? 0.022 : 0.012);
+                        hatGain.gain.setValueAtTime(vol, now);
+                        hatGain.gain.exponentialRampToValueAtTime(0.0008, now + (isOffbeat ? 0.065 : 0.03));
+                        noise.connect(filter);
+                        filter.connect(hatGain);
+                        hatGain.connect(ctx.destination);
+                        noise.start(now);
+                        noise.stop(now + 0.07);
+                    }
+
+                    // 3. オクターブベース
+                    if (step % 2 === 0 || step % 4 === 3) {
+                        const bassOsc = ctx.createOscillator();
+                        const bassGain = ctx.createGain();
+                        bassOsc.type = fever ? "sawtooth" : "triangle";
+                        const root = bassNotes[bar];
+                        const freq = step % 4 === 2 ? root * 2 : root;
+                        bassOsc.frequency.setValueAtTime(freq, now);
+                        bassGain.gain.setValueAtTime(fever ? 0.042 : 0.038, now);
+                        bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+                        bassOsc.connect(bassGain);
+                        bassGain.connect(ctx.destination);
+                        bassOsc.start(now);
+                        bassOsc.stop(now + 0.12);
+                    }
+
+                    // 4. 爽快アルペジオシンセ
+                    const arpFreq = arpPatterns[bar][step % 8] * (fever ? 1.5 : 1.0);
+                    const arpOsc = ctx.createOscillator();
+                    const arpGain = ctx.createGain();
+                    arpOsc.type = fever ? "square" : "triangle";
+                    arpOsc.frequency.setValueAtTime(arpFreq, now);
+                    arpGain.gain.setValueAtTime(fever ? 0.026 : 0.028, now);
+                    arpGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.12);
+                    arpOsc.connect(arpGain);
+                    arpGain.connect(ctx.destination);
+                    arpOsc.start(now);
+                    arpOsc.stop(now + 0.13);
+
+                    // 5. フィーバー中の高揚リードメロディ
+                    if (fever && step % 2 === 0) {
+                        const leadScale = [659.25, 783.99, 880.00, 987.77, 1046.50, 1174.66, 1318.51];
+                        const idx = (step / 2 + bar * 2) % leadScale.length;
+                        const leadOsc = ctx.createOscillator();
+                        const leadGain = ctx.createGain();
+                        leadOsc.type = "sine";
+                        leadOsc.frequency.setValueAtTime(leadScale[idx], now);
+                        leadGain.gain.setValueAtTime(0.032, now);
+                        leadGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.16);
+                        leadOsc.connect(leadGain);
+                        leadGain.connect(ctx.destination);
+                        leadOsc.start(now);
+                        leadOsc.stop(now + 0.17);
+                    }
+                }
 
                 keyHit(combo, isFever) {
                     const ctx = this.ensure();
@@ -2009,13 +2636,14 @@
             }
 
             // =========================================================================
-            // 5. パーティクル＆フローティングテキストCanvas演出
+            // 5. パーティクル＆フローティングテキストCanvas演出（フィーバー背景粒子対応）
             // =========================================================================
             class FxEngine {
                 constructor(canvas) {
                     this.canvas = canvas;
                     this.ctx = canvas.getContext("2d");
                     this.particles = [];
+                    this.ambientParticles = [];
                     this.floats = [];
                     this.rings = [];
                     this.mode = "MAX";
@@ -2027,6 +2655,7 @@
                     this.mode = mode;
                     if (mode === "OFF") {
                         this.particles = [];
+                        this.ambientParticles = [];
                         this.floats = [];
                         this.rings = [];
                     }
@@ -2034,6 +2663,7 @@
 
                 clear() {
                     this.particles = [];
+                    this.ambientParticles = [];
                     this.floats = [];
                     this.rings = [];
                     this.ctx.clearRect(0, 0, this.canvas.clientWidth, this.canvas.clientHeight);
@@ -2048,56 +2678,89 @@
                     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
                 }
 
-                spawnHit(isFever, combo, hypeTier) {
+                spawnFeverAmbient(dt, feverStage) {
+                    if (this.mode === "OFF") return;
+                    const w = this.canvas.clientWidth || 700;
+                    const h = this.canvas.clientHeight || 320;
+                    const rate = this.mode === "LITE" ? 10 : 24 + feverStage * 18;
+                    const spawnCount = Math.floor(rate * dt) + (Math.random() < (rate * dt) % 1 ? 1 : 0);
+                    const palettes = [
+                        ["#00f5d4", "#ffd166"],
+                        ["#ff2e93", "#ffd166", "#00f5d4"],
+                        ["#ffd166", "#ff2e93", "#00f5d4", "#a78bfa", "#ffffff"]
+                    ];
+                    const pal = palettes[Math.min(2, Math.max(0, feverStage - 1))];
+
+                    for (let i = 0; i < spawnCount; i++) {
+                        this.ambientParticles.push({
+                            x: Math.random() * w,
+                            y: h + 10,
+                            vx: (Math.random() - 0.5) * (40 + feverStage * 25),
+                            vy: -(95 + Math.random() * (115 + feverStage * 55)),
+                            life: 0,
+                            maxLife: 1.1 + Math.random() * 0.7,
+                            size: 2.5 + Math.random() * (2 + feverStage * 0.8),
+                            color: pal[Math.floor(Math.random() * pal.length)]
+                        });
+                    }
+                }
+
+                spawnHit(isFever, combo, hypeTier, feverStage = 1) {
                     if (this.mode === "OFF") return;
                     const lite = this.mode === "LITE";
-                    const count = lite ? 5 : isFever ? 20 : 10 + hypeTier * 2;
+                    const count = lite ? 5 : isFever ? (18 + feverStage * 5) : (10 + hypeTier * 2);
                     const w = this.canvas.clientWidth || 700;
                     const h = this.canvas.clientHeight || 320;
                     const cx = w * 0.5 + (Math.random() - 0.5) * 220;
                     const cy = h * 0.52 + (Math.random() - 0.5) * 40;
                     const colors = isFever
-                        ? ["#ffd166", "#ff2e93", "#00f5d4", "#ffffff"]
+                        ? ["#ffd166", "#ff2e93", "#00f5d4", "#a78bfa", "#ffffff"]
                         : ["#00f5d4", "#9b5de5", "#60a5fa", "#ffffff"];
 
                     for (let i = 0; i < count; i++) {
                         const ang = Math.random() * Math.PI * 2;
-                        const spd = 60 + Math.random() * (isFever ? 220 : 140);
+                        const spd = 60 + Math.random() * (isFever ? 210 + feverStage * 25 : 140);
                         this.particles.push({
                             x: cx,
                             y: cy,
                             vx: Math.cos(ang) * spd,
                             vy: Math.sin(ang) * spd - 40,
                             life: 0,
-                            maxLife: 0.4 + Math.random() * 0.3,
-                            size: isFever ? 4 + Math.random() * 2.5 : 3 + Math.random() * 2,
+                            maxLife: 0.4 + Math.random() * 0.35,
+                            size: isFever ? 4 + Math.random() * 3 : 3 + Math.random() * 2,
                             color: colors[i % colors.length]
                         });
                     }
 
-                    // 衝撃波リング（MAXのみ）
                     if (!lite) {
-                        this.rings.push({ x: cx, y: cy, life: 0, maxLife: 0.3, r: isFever ? 48 : 36, color: colors[0] });
+                        this.rings.push({
+                            x: cx,
+                            y: cy,
+                            life: 0,
+                            maxLife: 0.34,
+                            r: isFever ? 48 + feverStage * 10 : 36,
+                            color: colors[feverStage % colors.length]
+                        });
                     }
                 }
 
                 spawnRankUpBurst(color) {
                     if (this.mode === "OFF") return;
-                    const count = this.mode === "LITE" ? 16 : 42;
+                    const count = this.mode === "LITE" ? 16 : 45;
                     const w = this.canvas.clientWidth || 700;
                     const h = this.canvas.clientHeight || 320;
                     const palette = [color, "#ffd166", "#ff2e93", "#00f5d4", "#ffffff"];
 
                     for (let i = 0; i < count; i++) {
                         const ang = Math.random() * Math.PI * 2;
-                        const spd = 80 + Math.random() * 240;
+                        const spd = 80 + Math.random() * 250;
                         this.particles.push({
                             x: w * 0.5, y: h * 0.48,
                             vx: Math.cos(ang) * spd,
                             vy: Math.sin(ang) * spd - 50,
                             life: 0,
                             maxLife: 0.75 + Math.random() * 0.4,
-                            size: 4 + Math.random() * 3,
+                            size: 4 + Math.random() * 3.5,
                             color: palette[i % palette.length]
                         });
                     }
@@ -2144,6 +2807,23 @@
 
                     // パーティクル（加算合成で光らせる）
                     ctx.globalCompositeOperation = "lighter";
+                    for (let m = this.ambientParticles.length - 1; m >= 0; m--) {
+                        const ap = this.ambientParticles[m];
+                        ap.life += dt;
+                        if (ap.life >= ap.maxLife) {
+                            this.ambientParticles.splice(m, 1);
+                            continue;
+                        }
+                        ap.x += ap.vx * dt;
+                        ap.y += ap.vy * dt;
+                        const alpha = Math.sin((ap.life / ap.maxLife) * Math.PI) * 0.75;
+                        ctx.globalAlpha = Math.max(0, alpha);
+                        ctx.fillStyle = ap.color;
+                        ctx.beginPath();
+                        ctx.arc(ap.x, ap.y, ap.size, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
                     for (let i = this.particles.length - 1; i >= 0; i--) {
                         const p = this.particles[i];
                         p.life += dt;
@@ -2196,6 +2876,7 @@
             const dom = {
                 courseCards: Array.from(document.querySelectorAll(".course-card")),
                 fxBtn: document.getElementById("fx-btn"),
+                bgmBtn: document.getElementById("bgm-btn"),
                 soundBtn: document.getElementById("sound-btn"),
                 abortBtn: document.getElementById("abort-btn"),
                 guide: document.getElementById("guide"),
@@ -2428,7 +3109,7 @@
                 RANK_ORDER.forEach((rank, idx) => {
                     const meta = RANK_STYLE_META[rank];
                     const tr = document.createElement("tr");
-                    const secret = idx > RANK_ORDER.indexOf("S"); // S より先は非公開
+                    const secret = idx > RANK_ORDER.indexOf("S");
                     const cells = [
                         { text: secret ? "？" : rank, cls: "rk", color: secret ? "#64748b" : meta.popColor },
                         { text: secret ? "？" : meta.title },
@@ -2507,6 +3188,12 @@
 
             function syncFeverStageClasses() {
                 document.body.classList.toggle("fever-mode", state.isFeverActive);
+                document.body.classList.remove("fever-tier-1", "fever-tier-2", "fever-tier-3");
+                if (state.isFeverActive) {
+                    const visualTier = Math.min(3, Math.max(1, state.feverStage));
+                    document.body.classList.add(`fever-tier-${visualTier}`);
+                }
+                sound.setFeverBgm(state.isFeverActive, state.feverStage);
             }
 
             function syncHypeTierClasses(tier) {
@@ -2521,7 +3208,7 @@
                 dom.viewPlay.classList.add(kind === "miss" ? "miss-vibe" : "hit-vibe");
             }
 
-            const CUTIN_KEY = "dopatyping_cutin_v1";
+            const CUTIN_KEY = "dopagakityping_cutin_v1";
 
             function hideCutin() {
                 dom.rankupOverlay.classList.remove("show");
@@ -2553,19 +3240,17 @@
                 setCutinMode(saved, false);
             })();
 
-            // ★ 派手版ランクアップ演出（オン / オフ）
             function triggerRankUpCutin(newRank) {
                 const meta = RANK_STYLE_META[newRank] || RANK_STYLE_META.F;
                 const rankIdx = RANK_ORDER.indexOf(newRank);
-                const power = rankIdx / (RANK_ORDER.length - 1); // 0〜1
-                const dur = 1.1 + power * 0.9;                   // 高ランクほど少し長く
+                const power = rankIdx / (RANK_ORDER.length - 1);
+                const dur = 1.1 + power * 0.9;
                 const mode = state.cutinMode;
                 const card = document.querySelector(".main-card");
                 const ov = dom.rankupOverlay;
 
                 sound.rankUpSound(rankIdx);
 
-                // パーティクル連続爆発（高ランクほど回数UP）
                 const bursts = 1 + Math.floor(power * 4);
                 for (let i = 0; i < bursts; i++) {
                     setTimeout(() => fx.spawnRankUpBurst(i % 2 ? "#ffd166" : meta.badgeColor), i * 170);
@@ -2585,13 +3270,11 @@
                 ov.style.setProperty("--dur", `${dur.toFixed(2)}s`);
                 ov.style.setProperty("--power", power.toFixed(2));
 
-                // 演出リスタート
                 hideCutin();
                 void ov.offsetWidth;
                 ov.classList.add("show");
 
                 if (fx.mode !== "OFF" && card) {
-                    // 画面シェイク（FX: OFF のときは無効）
                     card.style.setProperty("--shake", `${(6 + power * 14).toFixed(1)}px`);
                     void card.offsetWidth;
                     card.classList.add("rk-shake");
@@ -2616,6 +3299,12 @@
                     syncFeverStageClasses();
                     sound.feverStart(state.feverStage);
                     fx.spawnRankUpBurst("#ffd166");
+                    const stageLabel = state.feverStage === 1
+                        ? "FEVER!! 3.0x"
+                        : state.feverStage === 2
+                            ? "SUPER FEVER!! 3.5x"
+                            : `ULTRA FEVER LV.${state.feverStage}!!`;
+                    fx.spawnFloatScore(stageLabel, "#ffd166", 22);
                 }
             }
 
@@ -2695,8 +3384,8 @@
                     dom.feverStateBadge.textContent = `FEVER LV.${state.feverStage} x${curMult.toFixed(1)} (+2.5文字)`;
                     dom.feverSubInfo.textContent =
                         state.feverStage < MAX_FEVER_STAGE
-                            ? `100%で LV.${nextStage} (${nextMult.toFixed(1)}x) 進化・ランク進行+2.5/打鍵`
-                            : `MAX FEVER LV.${MAX_FEVER_STAGE}・ランク進行+2.5/打鍵`;
+                            ? `100%で LV.${nextStage} (${nextMult.toFixed(1)}x) 進化・背景演出強化！`
+                            : `MAX FEVER LV.${MAX_FEVER_STAGE}・極限オーバードライブ！`;
                 } else {
                     dom.feverStateBadge.textContent = "CHARGE (+1文字)";
                     dom.feverSubInfo.textContent = `100%で FEVER LV.1 (${FEVER_BASE_MULTIPLIER.toFixed(1)}x・+2.5文字/打鍵)`;
@@ -2750,7 +3439,7 @@
 
                 const hypeTier = getHypeTier();
                 triggerStageVibrate("hit");
-                fx.spawnHit(state.isFeverActive, state.combo, hypeTier);
+                fx.spawnHit(state.isFeverActive, state.combo, hypeTier, state.feverStage);
                 fx.spawnFloatScore(
                     isFeverAtHit ? `+${pts} (+2.5文字)` : `+${pts}`,
                     state.isFeverActive ? "#ffd166" : "#00f5d4",
@@ -2789,7 +3478,6 @@
 
                 if (isHit) {
                     const nextPrefix = state.prefix + ch;
-                    // 「ん」は n 1回でも打てるが "nn" の可能性もあるため、次のキーを見るまで確定しない
                     const isAmbiguousN = tok.isN && tok.canSingleN && nextPrefix === "n";
                     const completedToken = !isAmbiguousN && validCands.some((c) => c === nextPrefix);
                     if (completedToken) {
@@ -2803,7 +3491,6 @@
                     return;
                 }
 
-                // 「ん」の単体 "n" 入力後の次文字引き継ぎ
                 if (
                     tok.isN &&
                     tok.canSingleN &&
@@ -2845,6 +3532,7 @@
 
                     if (state.isFeverActive) {
                         state.feverTimeLeft -= dt;
+                        fx.spawnFeverAmbient(dt, state.feverStage);
                         if (state.feverTimeLeft <= 0) {
                             state.isFeverActive = false;
                             state.feverStage = 1;
@@ -2885,17 +3573,18 @@
                 state.lastTime = 0;
 
                 hideCutin();
-                document.body.classList.remove("fever-mode");
                 syncFeverStageClasses();
                 syncHypeTierClasses(0);
                 setPhase("playing");
                 pickWord();
                 updateAllUI();
+                sound.startBgm();
                 state.rafId = requestAnimationFrame(loop);
             }
 
             function abortToTitle() {
                 if (state.rafId) cancelAnimationFrame(state.rafId);
+                sound.stopBgm();
                 state.isFeverActive = false;
                 syncFeverStageClasses();
                 syncHypeTierClasses(0);
@@ -2908,6 +3597,7 @@
             function finishGame() {
                 if (state.phase !== "playing") return;
                 state.timeLeft = 0;
+                sound.stopBgm();
                 state.isFeverActive = false;
                 syncFeverStageClasses();
                 syncHypeTierClasses(0);
@@ -2941,9 +3631,9 @@
                 dom.resKps.textContent = `${kps} 打鍵/秒`;
 
                 const shareText = [
-                    `【DOPATYPING】${state.duration}秒コース：RANK ${rank}「${title}」達成！`,
+                    `【DOPAGAKITYPING】${state.duration}秒コース：RANK ${rank}「${title}」達成！`,
                     `スコア: ${state.score.toLocaleString("ja-JP")}pt / ドーパミン: ${dopamine.toLocaleString("ja-JP")} DP`,
-                    `#DOPATYPING`
+                    `#DOPAGAKITYPING`
                 ].join("\n");
 
                 dom.shareTextarea.value = shareText;
@@ -2959,7 +3649,7 @@
             dom.courseCards.forEach((card) => {
                 card.addEventListener("click", () => {
                     selectDuration(card.dataset.courseSec);
-                    card.blur(); // フォーカスを外して、続けて Space / Enter でスタートできるようにする
+                    card.blur();
                 });
                 card.addEventListener("keydown", (e) => {
                     if (e.key === "Enter" || e.key === " ") {
@@ -2974,13 +3664,38 @@
                 const mode = FX_MODES[state.fxModeIndex];
                 fx.setMode(mode);
                 dom.fxBtn.textContent = `エフェクト: ${mode}`;
+                dom.fxBtn.blur();
+            });
+
+            function updateBgmButtonUI() {
+                dom.bgmBtn.textContent = sound.bgmEnabled ? "BGM: ON" : "BGM: OFF";
+                dom.bgmBtn.classList.toggle("bgm-on", sound.bgmEnabled);
+            }
+
+            (function loadBgmPref() {
+                let saved = "on";
+                try { saved = localStorage.getItem(BGM_PREF_KEY) || "on"; } catch (_e) { /* 無視 */ }
+                sound.setBgmEnabled(saved !== "off");
+                updateBgmButtonUI();
+            })();
+
+            dom.bgmBtn.addEventListener("click", () => {
+                const nextBgm = !sound.bgmEnabled;
+                sound.setBgmEnabled(nextBgm);
+                try { localStorage.setItem(BGM_PREF_KEY, nextBgm ? "on" : "off"); } catch (_e) { /* 無視 */ }
+                updateBgmButtonUI();
+                if (nextBgm && state.phase === "playing") {
+                    sound.startBgm();
+                }
+                dom.bgmBtn.blur();
             });
 
             dom.soundBtn.addEventListener("click", () => {
                 const nextMuted = !sound.muted;
                 sound.setMuted(nextMuted);
-                dom.soundBtn.textContent = nextMuted ? "SOUND: OFF" : "SOUND: ON";
+                dom.soundBtn.textContent = nextMuted ? "SE: OFF" : "SE: ON";
                 if (!nextMuted) sound.keyHit(1, false);
+                dom.soundBtn.blur();
             });
 
             dom.startBtn.addEventListener("click", startGame);
@@ -3007,13 +3722,11 @@
             window.addEventListener("keydown", (e) => {
                 if (e.ctrlKey || e.metaKey || e.altKey) return;
 
-                // 日本語入力（IME）がオンのときは警告を出す
                 if (state.phase === "playing" && (e.key === "Process" || e.isComposing)) {
                     showImeWarning();
                     return;
                 }
 
-                // キーの長押し（オートリピート）は無視する
                 if (e.repeat) {
                     if (state.phase === "playing") e.preventDefault();
                     return;
