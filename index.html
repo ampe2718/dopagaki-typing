@@ -1675,6 +1675,191 @@
                 width: 38%;
             }
         }
+        /* ===== 達成ランク：コース別タブ ===== */
+        .rank-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .rank-tab {
+            flex: 1;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 6px 4px;
+            border-radius: 9px;
+            border: 1px solid var(--border-subtle);
+            background: rgba(255, 255, 255, .03);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: border-color .15s ease, color .15s ease, background .15s ease;
+        }
+
+        .rank-tab small {
+            display: block;
+            margin-top: 1px;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: #64748b;
+        }
+
+        .rank-tab:hover {
+            border-color: var(--neon-cyan);
+            color: #fff;
+        }
+
+        .rank-tab.active {
+            border-color: var(--neon-cyan);
+            background: rgba(0, 245, 212, .12);
+            color: var(--neon-cyan);
+        }
+
+        .rank-tab.active small {
+            color: var(--neon-gold);
+        }
+
+        /* ===== 初回の設定説明ダイアログ ===== */
+        .intro-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow-y: auto;
+            background: rgba(5, 7, 12, .78);
+        }
+
+        .intro-backdrop.hidden {
+            display: none !important;
+        }
+
+        .intro-dialog {
+            width: min(580px, 100%);
+            max-height: calc(100vh - 32px);
+            overflow-y: auto;
+            background: var(--bg-elevated);
+            border: 1px solid var(--neon-cyan);
+            border-radius: 18px;
+            padding: 20px 20px 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .7), 0 0 30px rgba(0, 245, 212, .18);
+            text-align: left;
+        }
+
+        .intro-dialog h2 {
+            margin: 0 0 6px;
+            font-size: 19px;
+            font-weight: 900;
+            color: var(--neon-gold);
+        }
+
+        .intro-lead {
+            margin: 0 0 12px;
+            font-size: 13px;
+            line-height: 1.7;
+            color: #cbd5e1;
+        }
+
+        .intro-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .intro-list li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: rgba(11, 14, 23, .7);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .intro-info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .intro-info strong {
+            font-size: 14px;
+            color: #fff;
+        }
+
+        .intro-info span {
+            font-size: 12px;
+            line-height: 1.6;
+            color: #94a3b8;
+        }
+
+        .intro-ctl {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            flex: 0 0 auto;
+        }
+
+        .intro-state {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--neon-cyan);
+        }
+
+        .intro-state.off {
+            color: #64748b;
+        }
+
+        .intro-toggle {
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 9px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-elevated);
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .intro-toggle:hover {
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+
+        .intro-note {
+            margin: 10px 0 12px;
+            font-size: 11.5px;
+            line-height: 1.7;
+            color: #94a3b8;
+        }
+
+        .intro-ok {
+            display: block;
+            width: 100%;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 900;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            color: #0b0e17;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-gold));
+        }
+
+        .intro-ok:hover {
+            filter: brightness(1.1);
+        }
     </style>
 </head>
 
@@ -1691,6 +1876,34 @@
         <div class="fever-vignette"></div>
     </div>
 
+    <!-- 初回アクセス時の設定説明 -->
+    <div id="intro-modal" class="intro-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+        <div class="intro-dialog">
+            <h2 id="intro-title">ようこそ DOPAGAKITYPING へ！</h2>
+            <p class="intro-lead">このゲームは派手な演出と音が売りです。苦手な方や動作が重いときは、遊ぶ前にここで好みに合わせて調整できます。</p>
+            <ul class="intro-list">
+                <li data-intro="fx">
+                    <div class="intro-info"><strong>エフェクト</strong><span>打鍵時のパーティクルや得点表示、ランクアップ時の画面の揺れなどの演出です。MAX（全部）→ LITE（控えめ）→ OFF（なし）の順に切り替わります。動作が重いときはLITEかOFFがおすすめです。</span></div>
+                    <div class="intro-ctl"><span class="intro-state"></span><button type="button" class="intro-toggle">切り替え</button></div>
+                </li>
+                <li data-intro="bgm">
+                    <div class="intro-info"><strong>BGM</strong><span>プレイ中に流れる爽快なシンセサウンドです。FEVERに入ると盛り上がります。タイトルや結果画面では流れません。</span></div>
+                    <div class="intro-ctl"><span class="intro-state"></span><button type="button" class="intro-toggle">切り替え</button></div>
+                </li>
+                <li data-intro="se">
+                    <div class="intro-info"><strong>SE（効果音）</strong><span>打鍵音やコンボ、ランクアップなどの効果音です。BGMとは別に切り替えられます。</span></div>
+                    <div class="intro-ctl"><span class="intro-state"></span><button type="button" class="intro-toggle">切り替え</button></div>
+                </li>
+                <li data-intro="cutin">
+                    <div class="intro-info"><strong>ランクアップ演出</strong><span>ランクが上がった瞬間に出る、巨大な文字とフラッシュのカットインです。光の点滅が苦手な方はオフにしてください。</span></div>
+                    <div class="intro-ctl"><span class="intro-state"></span><button type="button" class="intro-toggle">切り替え</button></div>
+                </li>
+            </ul>
+            <p class="intro-note">※ 設定はこのブラウザに保存されます。右上のエフェクト・BGM・SEのボタンと、スタート画面の「ランクアップ演出」からいつでも変更できます。この説明は右上の「?」ボタンでもう一度開けます。</p>
+            <button type="button" id="intro-ok" class="intro-ok">わかった！ゲームをはじめる</button>
+        </div>
+    </div>
+
     <div class="app-container">
         <!-- ヘッダー -->
         <header class="topbar">
@@ -1704,6 +1917,7 @@
                 <button type="button" id="bgm-btn" class="ctrl-btn bgm-on" title="プレイ中の爽快シンセBGMのオン・オフを切り替えます">BGM:
                     ON</button>
                 <button type="button" id="sound-btn" class="ctrl-btn" title="打鍵音・ランクアップ効果音のオン・オフを切り替えます">SE: ON</button>
+                <button type="button" id="help-btn" class="ctrl-btn" title="エフェクト・BGM・SE・ランクアップ演出の説明を開きます">?</button>
                 <button type="button" id="abort-btn" class="ctrl-btn hidden">タイトルへ (Esc)</button>
             </div>
         </header>
@@ -3058,17 +3272,51 @@
             // ---- 達成ランク一覧 ＆ 記録リセット ----
             let resetArmTimer = null;
 
-            function getAchievedMaxIdx() {
-                return Math.max(-1, ...[30, 60, 90].map((sec) => RANK_ORDER.indexOf(loadCourseBest(sec).rank)));
+            // 達成ランクはコース（30/60/90秒）ごとに保存・表示する
+            let rankBoardCourse = 60;
+            let lastResultOpt = null;
+
+            function getAchievedMaxIdx(sec) {
+                return RANK_ORDER.indexOf(loadCourseBest(sec).rank);
+            }
+
+            function ensureRankTabs(board) {
+                if (board.querySelector(".rank-tabs")) return;
+                const tabs = document.createElement("div");
+                tabs.className = "rank-tabs";
+                tabs.setAttribute("role", "tablist");
+                [30, 60, 90].forEach((sec) => {
+                    const b = document.createElement("button");
+                    b.type = "button";
+                    b.className = "rank-tab";
+                    b.dataset.course = String(sec);
+                    b.setAttribute("role", "tab");
+                    b.innerHTML = `${sec}秒コース<small></small>`;
+                    tabs.appendChild(b);
+                });
+                board.querySelector(".rank-board-head").after(tabs);
             }
 
             function renderRankBoards(opt = {}) {
-                const maxIdx = getAchievedMaxIdx();
-                const prevMax = typeof opt.prevMaxIdx === "number" ? opt.prevMaxIdx : maxIdx;
-                const curIdx = opt.currentRank ? RANK_ORDER.indexOf(opt.currentRank) : -1;
+                if (opt.currentRank) {
+                    lastResultOpt = { currentRank: opt.currentRank, prevMaxIdx: opt.prevMaxIdx, course: opt.course };
+                    rankBoardCourse = opt.course;
+                }
+                const sec = rankBoardCourse;
+                const maxIdx = getAchievedMaxIdx(sec);
+                const ro = lastResultOpt && lastResultOpt.course === sec ? lastResultOpt : null;
+                const prevMax = ro && typeof ro.prevMaxIdx === "number" ? ro.prevMaxIdx : maxIdx;
+                const curIdx = ro ? RANK_ORDER.indexOf(ro.currentRank) : -1;
 
                 document.querySelectorAll(".rank-board").forEach((board) => {
                     const isResult = board.dataset.board === "result";
+                    ensureRankTabs(board);
+                    board.querySelectorAll(".rank-tab").forEach((tab) => {
+                        const tsec = Number(tab.dataset.course);
+                        tab.classList.toggle("active", tsec === sec);
+                        tab.setAttribute("aria-selected", tsec === sec ? "true" : "false");
+                        tab.querySelector("small").textContent = `BEST ${loadCourseBest(tsec).rank}`;
+                    });
                     const grid = board.querySelector(".rank-grid");
                     grid.innerHTML = "";
 
@@ -3100,8 +3348,8 @@
 
                     board.querySelector(".rank-board-count").textContent = `${maxIdx + 1} / ${RANK_ORDER.length}`;
                     board.querySelector(".rank-board-best").textContent = maxIdx >= 0
-                        ? `最高到達: ${RANK_ORDER[maxIdx]}（${RANK_STYLE_META[RANK_ORDER[maxIdx]].title}）`
-                        : "まだ記録がありません";
+                        ? `${sec}秒コース最高到達: ${RANK_ORDER[maxIdx]}（${RANK_STYLE_META[RANK_ORDER[maxIdx]].title}）`
+                        : `${sec}秒コースはまだ記録がありません`;
                 });
             }
 
@@ -3145,11 +3393,19 @@
                 [30, 60, 90].forEach((sec) => {
                     try { localStorage.removeItem(`${STORAGE_PREFIX}${sec}`); } catch (_e) { /* 無視 */ }
                 });
+                lastResultOpt = null;
                 refreshStartCourseBests();
                 renderRankBoards();
             }
 
             document.addEventListener("click", (e) => {
+                const tab = e.target.closest(".rank-tab");
+                if (tab) {
+                    rankBoardCourse = Number(tab.dataset.course);
+                    renderRankBoards();
+                    tab.blur();
+                    return;
+                }
                 const btn = e.target.closest(".rank-reset-btn");
                 if (!btn) return;
                 if (btn.classList.contains("armed")) {
@@ -3171,6 +3427,8 @@
                 dom.viewResult.classList.toggle("hidden", nextPhase !== "result");
                 dom.abortBtn.classList.toggle("hidden", nextPhase !== "playing");
                 dom.guide.classList.toggle("hidden", nextPhase !== "start");
+                const helpBtnEl = document.getElementById("help-btn");
+                if (helpBtnEl) helpBtnEl.classList.toggle("hidden", nextPhase === "playing");
 
                 setResetArmed(false);
                 fx.clear();
@@ -3187,6 +3445,8 @@
                 dom.courseCards.forEach((c) => {
                     c.classList.toggle("selected", Number(c.dataset.courseSec) === sec);
                 });
+                rankBoardCourse = sec;
+                renderRankBoards();
             }
 
             function syncFeverStageClasses() {
@@ -3611,10 +3871,10 @@
                 const meta = RANK_STYLE_META[rank] || RANK_STYLE_META.F;
                 const title = meta.title;
                 const dopamine = calculateDopamineOutput();
-                const prevMaxIdx = getAchievedMaxIdx();
+                const prevMaxIdx = getAchievedMaxIdx(state.duration);
                 const bestInfo = saveCourseBest(state.duration, rank, state.score);
                 refreshStartCourseBests();
-                renderRankBoards({ currentRank: rank, prevMaxIdx });
+                renderRankBoards({ currentRank: rank, prevMaxIdx, course: state.duration });
 
                 const totalKeys = state.correctKeys + state.missKeys;
                 const acc = totalKeys > 0 ? ((state.correctKeys / totalKeys) * 100).toFixed(1) : "100.0";
@@ -3725,6 +3985,20 @@
             window.addEventListener("keydown", (e) => {
                 if (e.ctrlKey || e.metaKey || e.altKey) return;
 
+                if (introOpen) {
+                    if (e.key === "Escape") {
+                        e.preventDefault();
+                        closeIntro();
+                    }
+                    return;
+                }
+
+                const focusedEl = document.activeElement;
+                if (state.phase !== "playing" && focusedEl && focusedEl.classList
+                    && focusedEl.classList.contains("rank-tab") && (e.code === "Space" || e.key === "Enter")) {
+                    return;
+                }
+
                 if (state.phase === "playing" && (e.key === "Process" || e.isComposing)) {
                     showImeWarning();
                     return;
@@ -3765,12 +4039,77 @@
                 }
             });
 
+            // ---- 初回アクセス時の設定説明 ----
+            const INTRO_KEY = "dopagakityping_intro_v1";
+            const introModal = document.getElementById("intro-modal");
+            let introOpen = false;
+
+            function getIntroStates() {
+                return {
+                    fx: dom.fxBtn.textContent.replace(/^エフェクト:\s*/, "").trim(),
+                    bgm: sound.bgmEnabled ? "ON" : "OFF",
+                    se: sound.muted ? "OFF" : "ON",
+                    cutin: state.cutinMode === "on" ? "ON" : "OFF"
+                };
+            }
+
+            function refreshIntro() {
+                const st = getIntroStates();
+                introModal.querySelectorAll("[data-intro]").forEach((li) => {
+                    const v = st[li.dataset.intro];
+                    const el = li.querySelector(".intro-state");
+                    el.textContent = `現在: ${v}`;
+                    el.classList.toggle("off", v === "OFF");
+                });
+            }
+
+            const introToggles = {
+                fx: () => dom.fxBtn.click(),
+                bgm: () => dom.bgmBtn.click(),
+                se: () => dom.soundBtn.click(),
+                cutin: () => setCutinMode(state.cutinMode === "on" ? "off" : "on")
+            };
+
+            introModal.querySelectorAll("[data-intro]").forEach((li) => {
+                li.querySelector(".intro-toggle").addEventListener("click", (e) => {
+                    introToggles[li.dataset.intro]();
+                    refreshIntro();
+                    e.currentTarget.blur();
+                });
+            });
+
+            function openIntro() {
+                refreshIntro();
+                introModal.classList.remove("hidden");
+                introOpen = true;
+                document.getElementById("intro-ok").focus();
+            }
+
+            function closeIntro() {
+                introModal.classList.add("hidden");
+                introOpen = false;
+                try { localStorage.setItem(INTRO_KEY, "1"); } catch (_e) { /* 無視 */ }
+                if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+            }
+
+            document.getElementById("intro-ok").addEventListener("click", closeIntro);
+            introModal.addEventListener("click", (e) => {
+                if (e.target === introModal) closeIntro();
+            });
+            document.getElementById("help-btn").addEventListener("click", (e) => {
+                openIntro();
+                e.currentTarget.blur();
+            });
+
             // 初期セットアップ
             refreshStartCourseBests();
             renderRankBoards();
             renderRankTable();
             selectDuration(60);
             setPhase("start");
+            try {
+                if (localStorage.getItem(INTRO_KEY) !== "1") openIntro();
+            } catch (_e) { /* ストレージ不可の環境では表示しない */ }
         })();
     </script>
 </body>
