@@ -300,6 +300,12 @@
             }
         }
 
+        /* ランクアップ演出中は、全画面のフィーバー背景アニメを一時停止して負荷を下げる（演出が終わると再開） */
+        body.rankup-active .fever-bg-layer,
+        body.rankup-active .fever-bg-layer * {
+            animation-play-state: paused !important;
+        }
+
         @keyframes feverBeamsRotate {
             to {
                 transform: rotate(360deg);
@@ -789,6 +795,17 @@
 
         body.fx-lite .rankup-rays {
             display: none;
+        }
+
+        /* LITE：全画面のフィーバー背景のうち重い部分（グリッド・光線・色相回転）を省く */
+        body.fx-lite .fever-grid,
+        body.fx-lite .fever-beams {
+            display: none;
+        }
+
+        body.fx-lite .fever-aurora,
+        body.fx-lite .fever-vignette {
+            filter: none !important;
         }
 
         .rankup-giant-wrap.is-rainbow .rankup-giant-glow {
@@ -3619,6 +3636,7 @@
 
             function hideCutin() {
                 dom.rankupOverlay.classList.remove("show");
+                document.body.classList.remove("rankup-active");
                 const card = document.querySelector(".main-card");
                 if (card) card.classList.remove("rk-shake");
             }
@@ -3682,6 +3700,7 @@
                 hideCutin();
                 void ov.offsetWidth;
                 ov.classList.add("show");
+                document.body.classList.add("rankup-active");   // 演出中は背景アニメを止める
 
                 if (fx.mode !== "OFF" && card) {
                     card.style.setProperty("--shake", `${(6 + power * 14).toFixed(1)}px`);
