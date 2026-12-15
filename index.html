@@ -5,12 +5,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description"
-        content="コンボとFEVERでスコアを伸ばし、全17ランクを目指す無料ブラウザタイピングゲーム「DOPAGAKITYPING」。30・60・90秒の3コース、登録不要でPCからすぐ遊べます。" />
+        content="無料のタイピング練習ゲーム「DOPAGAKITYPING（ドパガキタイピング）」。30・60・90秒のローマ字タイピングで、コンボとFEVERをつないでスコアと全17ランクに挑戦。登録不要、PCのブラウザですぐ遊べます。" />
+    <link rel="canonical" href="https://dopagaki-typing.com/" />
     <meta name="theme-color" content="#0b0e17" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="DOPAGAKITYPING｜ドーパミン全開タイピングゲーム" />
-    <meta property="og:description" content="コンボとFEVERでスコアを伸ばし、全17ランクを目指そう。君はどこまでドパれるかな？" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:site_name" content="DOPAGAKITYPING" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:url" content="https://dopagaki-typing.com/" />
+    <meta property="og:title" content="DOPAGAKITYPING｜無料のタイピング練習ゲーム" />
+    <meta property="og:description" content="コンボとFEVERでスコアを伸ばし、全17ランクを目指そう。30・60・90秒、登録不要の無料タイピングゲーム。君はどこまでドパれるかな？" />
+    <meta property="og:image" content="https://dopagaki-typing.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="DOPAGAKITYPING 無料タイピング練習ゲーム" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="DOPAGAKITYPING｜無料のタイピング練習ゲーム" />
+    <meta name="twitter:image" content="https://dopagaki-typing.com/og-image.png" />
     <!-- ファビコン：Google検索結果に出すには、URLで取得できる実ファイルが必要です（data: 形式は検索側で無視されます） -->
     <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
@@ -18,26 +28,81 @@
     <link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-    <title>DOPAGAKITYPING｜ブラウザで遊べるドーパミン全開タイピングゲーム</title>
+    <title>無料タイピング練習ゲーム｜DOPAGAKITYPING（ドパガキタイピング）</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800;900&family=JetBrains+Mono:wght@600;700;800&family=Noto+Sans+JP:wght@500;700;900&display=swap"
         rel="stylesheet" />
     <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
     {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
+      "@type": "WebSite",
+      "@id": "https://dopagaki-typing.com/#website",
+      "url": "https://dopagaki-typing.com/",
       "name": "DOPAGAKITYPING",
-      "description": "コンボとFEVERでスコアを伸ばし全17ランクを目指す無料ブラウザタイピングゲーム",
+      "alternateName": [
+        "ドパガキタイピング",
+        "ドパガキ タイピング"
+      ],
+      "inLanguage": "ja"
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://dopagaki-typing.com/#app",
+      "url": "https://dopagaki-typing.com/",
+      "name": "DOPAGAKITYPING",
+      "alternateName": "ドパガキタイピング",
+      "description": "コンボとFEVERでスコアを伸ばし、全17ランクを目指す無料のブラウザタイピング練習ゲーム。30・60・90秒の3コース、登録不要。",
       "applicationCategory": "GameApplication",
+      "genre": "タイピングゲーム",
       "operatingSystem": "Web Browser",
+      "inLanguage": "ja",
+      "image": "https://dopagaki-typing.com/og-image.png",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "JPY"
+      },
       "author": {
         "@type": "Person",
-        "name": "Ampe",
-        "email": "ampe.edit.v@gmail.com"
+        "name": "Ampe"
       }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "キーボードを押しても文字が入力されません。",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "日本語入力システム（IME）が「あ（ひらがな入力）」になっている可能性があります。キーボード左上の「半角/全角」キーや、Macの場合は「英数」キーを押して半角英数モードに切り替えてください。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "スマートフォンやタブレットでも遊べますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "本ゲームはPCの物理キーボード操作を前提に設計されています。スマートフォンやタブレット端末では画面上のソフトウェアキーボードが起動しないため、Bluetoothキーボードや外付けキーボードを接続した環境でご利用ください。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "BGMや効果音、激しい画面エフェクトをオフにできますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "はい。画面右上の「BGM」「SE」「エフェクト（MAX / LITE / OFF）」ボタン、およびスタート画面の「ランクアップ演出（オン / オフ）」から、お好みの環境に合わせていつでも自由に切り替えられます。"
+          }
+        }
+      ]
     }
+  ]
+}
     </script>
     <style>
         /* ===== 共通（色・フォントはここで変更） ===== */
@@ -328,6 +393,20 @@
             font-size: clamp(19px, 3.2vw, 23px);
             font-weight: 900;
             letter-spacing: .06em;
+        }
+
+        .brand-tagline {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: .04em;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 640px) {
+            .brand-tagline {
+                display: none;
+            }
         }
 
         .brand-dopa {
@@ -1912,6 +1991,7 @@
             <div class="brand-wrap">
                 <h1 class="brand-title"><span class="brand-dopa">DOPAGAKI</span><span class="brand-typing">TYPING</span>
                 </h1>
+                <span class="brand-tagline">無料タイピング練習ゲーム</span>
             </div>
             <div class="topbar-controls">
                 <button type="button" id="fx-btn" class="ctrl-btn"
@@ -2097,6 +2177,24 @@
 
         <!-- 読み物：遊び方・ランク・攻略・よくある質問・運営情報・ポリシー・免責事項 -->
         <section id="guide" class="guide" aria-label="ゲームガイド・サイト情報">
+            <article id="typing-practice-game" class="guide-card">
+                <h2>無料のタイピング練習ゲーム｜DOPAGAKITYPINGの特徴</h2>
+                <p>DOPAGAKITYPING（ドパガキタイピング）は、ローマ字入力のタイピング練習を「ゲーム感覚で続けられる」ことを重視した無料のブラウザゲームです。会員登録やソフトのインストールは不要で、PCのキーボードがあればページを開いてすぐにタイピング練習を始められます。</p>
+                <h3>30秒から気軽に始められる</h3>
+                <p>30秒・60秒・90秒の3コースから選べるので、休憩時間の指ならしにも、じっくりしたタイピング練習にも使えます。短い時間で1回が終わるため、「あと1回だけ」と繰り返すうちに自然と打鍵数が増えていきます。</p>
+                <h3>正確さとスピードの両方が伸びる</h3>
+                <p>ミスをするとコンボが途切れ、スコアの倍率が下がります。そのため、やみくもに速く打つよりも、正確に打ち続ける習慣が身につきます。コンボとFEVERをつなぐほどスコアとランクが伸びるので、タイピングの精度とスピードを同時に意識して練習できます。</p>
+                <h3>全17ランクで上達が見える</h3>
+                <p>プレイ結果に応じてFランクから最高ランクまで全17段階のランクが判定され、コースごとに達成ランクが記録されます。「次はもう1つ上のランクへ」という具体的な目標ができるので、練習のモチベーションを保ちやすくなります。</p>
+                <h3>こんな方におすすめ</h3>
+                <ul>
+                    <li>タイピング練習が単調で続かない方</li>
+                    <li>ホームポジションやブラインドタッチを身につけたい方</li>
+                    <li>仕事や勉強の前に、短時間で指を温めたい方</li>
+                    <li>スコアやランクに挑戦できるタイピングゲームを探している方</li>
+                </ul>
+            </article>
+
             <article id="how-to-play" class="guide-card">
                 <h2>DOPAGAKITYPING（ドパガキタイピング）とは？遊び方・ルール説明</h2>
                 <p>
